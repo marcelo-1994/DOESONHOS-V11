@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doe Sonhos - Uma Nova Chance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 1.5s ease, background-image 1.5s ease;
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            overflow: hidden; /* Evita barras de rolagem */
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Efeito de fade para a transição de imagens */
+        .fade-in {
+            animation: fadeInAnimation 1.5s ease-in-out;
+        }
+        @keyframes fadeInAnimation {
+            from { opacity: 0.8; }
+            to { opacity: 1; }
+        }
+        /* Estilização para o conteúdo principal para garantir a legibilidade */
+        .content-overlay {
+            background-color: rgba(0, 0, 0, 0.5); /* Fundo semi-transparente para o texto */
+            padding: 2rem;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+
+    <!-- Conteúdo Principal -->
+    <div id="main-content" class="min-h-screen flex flex-col items-center justify-center text-white p-4">
+        <div class="content-overlay text-center max-w-2xl">
+            <h1 class="font-playfair text-5xl md:text-7xl font-bold mb-4">Doe Sonhos</h1>
+            <p class="text-lg md:text-xl mb-8">Cada doação acende uma nova esperança. Ajude a transformar vidas e a construir um futuro mais brilhante.</p>
+            <button class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-8 rounded-full text-lg transition duration-300 transform hover:scale-105">
+                Faça uma Doação
+            </button>
+        </div>
+    </div>
+
+    <!-- Janela Modal de Monetização/Escolha -->
+    <div id="choiceModal" class="fixed inset-0 bg-black bg-opacity-80 items-center justify-center p-4 hidden">
+        <div class="bg-white text-gray-800 rounded-2xl shadow-2xl p-8 max-w-md w-full text-center transform transition-all duration-500 scale-95 opacity-0" id="modalContent">
+            <h2 class="font-playfair text-3xl font-bold mb-4">Uma pausa para apoiar</h2>
+            <p class="mb-6">O projeto Doe Sonhos depende de apoio para continuar. Sua contribuição mantém a esperança viva.</p>
+            <p class="mb-8">Você deseja continuar vendo os sonhos ou prefere um momento de tranquilidade?</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button id="seeDreamsBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 w-full sm:w-auto">
+                    Continuar Vendo Sonhos
+                </button>
+                <button id="keepBlackBtn" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-6 rounded-lg transition duration-300 w-full sm:w-auto">
+                    Ficar com Fundo Preto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURAÇÕES ---
+        const images = [
+            'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1434725039720-aaad6dd32dfe?q=80&w=1942&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop'
+        ];
+        const slideDuration = 5000; // 5 segundos por imagem
+        const timeUntilPrompt = 30000; // 30 segundos até a tela preta e o prompt
+
+        // --- VARIÁVEIS DE ESTADO ---
+        let currentIndex = 0;
+        let slideshowInterval;
+        let promptTimeout;
+
+        // --- ELEMENTOS DO DOM ---
+        const body = document.body;
+        const choiceModal = document.getElementById('choiceModal');
+        const modalContent = document.getElementById('modalContent');
+        const seeDreamsBtn = document.getElementById('seeDreamsBtn');
+        const keepBlackBtn = document.getElementById('keepBlackBtn');
+
+        // --- FUNÇÕES ---
+
+        /**
+         * Altera a imagem de fundo com um efeito de fade.
+         */
+        function changeBackground() {
+            body.style.backgroundImage = `url('${images[currentIndex]}')`;
+            body.classList.add('fade-in');
+            
+            // Avança para a próxima imagem, voltando ao início se chegar ao fim
+            currentIndex = (currentIndex + 1) % images.length;
+            
+            // Remove a classe de animação para que possa ser readicionada na próxima mudança
+            setTimeout(() => {
+                body.classList.remove('fade-in');
+            }, 1500);
+        }
+
+        /**
+         * Inicia o slideshow de imagens.
+         */
+        function startSlideshow() {
+            // Limpa qualquer intervalo anterior para evitar múltiplos slideshows rodando
+            clearInterval(slideshowInterval);
+            
+            // Define o fundo inicial
+            changeBackground();
+            
+            // Configura o intervalo para trocar as imagens
+            slideshowInterval = setInterval(changeBackground, slideDuration);
+        }
+        
+        /**
+         * Para o slideshow, torna a tela preta e exibe o modal de escolha.
+         */
+        function showChoicePrompt() {
+            clearInterval(slideshowInterval);
+            body.style.backgroundImage = 'none';
+            body.style.backgroundColor = 'black';
+
+            // Exibe o modal
+            choiceModal.classList.remove('hidden');
+            choiceModal.classList.add('flex');
+            
+            // Adiciona animação ao conteúdo do modal
+            setTimeout(() => {
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 100); // Pequeno delay para a transição funcionar
+        }
+
+        // --- LÓGICA DE INICIALIZAÇÃO E EVENTOS ---
+
+        window.onload = () => {
+            // 1. Inicia o slideshow quando a página carrega
+            startSlideshow();
+            
+            // 2. Agenda a exibição do prompt para daqui a 30 segundos
+            promptTimeout = setTimeout(showChoicePrompt, timeUntilPrompt);
+
+            // 3. Configura o botão para continuar vendo os sonhos
+            seeDreamsBtn.addEventListener('click', () => {
+                choiceModal.classList.add('hidden');
+                choiceModal.classList.remove('flex');
+                modalContent.classList.remove('scale-100', 'opacity-100'); // Reseta a animação
+                startSlideshow(); // Reinicia o ciclo de sonhos
+            });
+
+            // 4. Configura o botão para manter o fundo preto
+            keepBlackBtn.addEventListener('click', () => {
+                choiceModal.classList.add('hidden');
+                choiceModal.classList.remove('flex');
+                modalContent.classList.remove('scale-100', 'opacity-100'); // Reseta a animação
+                // Não faz nada, apenas fecha o modal, mantendo o fundo preto.
+            });
+        };
+    </script>
+</body>
+</html>
